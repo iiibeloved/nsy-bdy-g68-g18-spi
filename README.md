@@ -1,7 +1,7 @@
 # NSY / BDY G68-Plus · G18 Pro (RK3568) SPI 引导仓库
 
 > [!NOTE]
-> 本仓库**专门维护 SPI 引导镜像 `SPI.img`**（独立构建、独立发布，标签 `spi-*`）。核心能力：**冷启时 SPL 直接从 SPI NOR 的 FIT (`0x60000`) 加载 U-Boot proper，不再经 eMMC（`Trying to boot from MMC1`）**。这让**无 eMMC 的 SPI + NVMe 机器**也能自行开机，并按 `usb → mmc0 → nvme → dhcp` 轮询引导 U 盘 / eMMC / NVMe 上的系统（含飞牛 fnOS）。**该能力已于 2026-12-21 在本板真机 TTL 验证通过**（见 [真机验证状态](#真机验证状态)）。
+> 本仓库**专门维护 SPI 引导镜像 `SPI.img`**（独立构建、独立发布，标签 `spi-*`）。核心能力：**冷启时 SPL 直接从 SPI NOR 的 FIT (`0x60000`) 加载 U-Boot proper，不再经 eMMC（`Trying to boot from MMC1`）**。这让**无 eMMC 的 SPI + NVMe 机器**也能自行开机，并按 `usb → mmc0 → nvme → dhcp` 轮询引导 U 盘 / eMMC / NVMe 上的系统，**支持 iStoreOS、飞牛 fnOS、Armbian 在 eMMC 与 NVMe 的启动引导**。**该能力已于 2026-12-21 在本板真机 TTL 验证通过**（见 [真机验证状态](#真机验证状态)）。
 
 > [!IMPORTANT]
 > **最新版 SPI 镜像**：[`spi-2026.12.21-r1`](https://github.com/iiibeloved/nsy-bdy-g68-g18-spi/releases/latest)（Release 页标注 Latest），`SPI.img` SHA-256 `6a62c4b351049322bb4a19ce0d8369f643663a6091d1d49bf28352117eb952f4`。该版本由源码 `ddd98d5` 重新编译产出，与真机验证通过的补丁镜像**功能逐字节等价**（差异仅为编译时间戳与 FIT 分量 hash）。**请始终以 `spi-*` Release 的 `SPI.img` 为准**，不要用全量固件 Release 附带的同名旧文件。
@@ -22,6 +22,7 @@
   - [下载与版本](#下载与版本)
   - [冷启启动源（SPI-FIT-first）](#冷启启动源spi-fit-first)
   - [引导与轮询行为](#引导与轮询行为)
+  - [支持的系统与启动介质](#支持的系统与启动介质)
 - [刷写与恢复](#刷写与恢复)
 - [独立构建与发布](#独立构建与发布)
 - [本地编译 SPI.img](#本地编译-spiimg)
@@ -108,6 +109,20 @@ proper 的 bootcmd（`device/uboot/spi/v2/bootcmd.txt`）按 `usb → mmc0 → n
 - 飞牛 NVMe 兜底扫描 NVMe 0 前 16 分区，跟随 `vmlinuz` 符号链接（不锁内核版本），成功载入同目录 `boot.scr` 后执行；不假设未读取内存中有 initrd/DTB。
 
 > DHCP 网络引导需要可信的 DHCP/TFTP 服务器与 U-Boot 启动脚本（默认 `boot.scr.uimg`，可用 `boot_script_dhcp` 指定），不是自动装系统。
+
+### 支持的系统与启动介质
+
+刷入本仓库 `SPI.img` 后，冷启由 SPI NOR 的 FIT 加载 U-Boot proper，再由 proper 的 `bootcmd` 按 `usb → mmc0 → nvme → dhcp` 轮询各介质上的启动项。因此 **iStoreOS、飞牛 fnOS、Armbian 均可从 eMMC 或 NVMe 启动引导**，系统装在哪个介质就从哪个介质进系统，无需为每个系统单独改 SPI：
+
+| 系统 | eMMC（`mmc0`） | NVMe（`nvme`） | 引导入口 |
+| --- | --- | --- | --- |
+| **iStoreOS** | 支持 | 支持 | U-Boot bootflow / extlinux（`boot.scr` 或 `extlinux.conf`） |
+| **飞牛 fnOS** | 支持 | 支持 | bootflow + NVMe 兜底扫描（跟随 `vmlinuz` 符号链接，载入同目录 `boot.scr`，不锁内核版本） |
+| **Armbian** | 支持 | 支持 | U-Boot bootflow / extlinux（U 盘、eMMC、NVMe 通用） |
+
+- **无 eMMC 的 SPI + NVMe 机器**：SPL 冷启不依赖 eMMC，可直接从 NVMe 引导上述系统（含飞牛 fnOS）。
+- **插 U 盘 / eMMC 与 NVMe 并存**：按 `usb → mmc0 → nvme` 顺序命中即启动，可按需在 U-Boot 控制台调整或打断选择。
+- **验证口径**：已真机 TTL 验证 U 盘 Armbian 与 eMMC iStoreOS 冷启；eMMC / NVMe 上的其余系统与纯 SPI + NVMe 冷启属源码与产物级具备能力，尚未逐一真机验收（见 [真机验证状态](#真机验证状态)）。
 
 ---
 
