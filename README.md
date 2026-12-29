@@ -45,7 +45,9 @@
 
 **源码 / 产物对齐**：仓库 `main` HEAD 与远端一致；Latest Release `spi-2026.12.21-r1` 由源码重编译产出，与真机验证镜像逐字节比对仅 112 字节差异（全部为 U-Boot 编译时间戳与 RKNS/FIT 分量 hash），**SPL 频率指令、Winbond ID 表、bootcmd 锚点完全一致**——“源码 == 真机验证版”已落实。
 
-> 尚未真机验证（不要宣称已支持）：长按 Reset 进 MaskROM、NVMe 上飞牛 `bootflow` 命中并 `booti`、`poweroff` 真断电、**擦除 eMMC 后**的纯 SPI+NVMe 冷启。这些仍属源码/产物级具备能力。
+**长按 Reset 进 MaskROM（已真机验证有效）**：断电 → 按住 Reset 上电 → 松开，RKDevTool 直接识别 MaskROM，可重刷 `SPI.img`；若按键无效，拆机短接 SPI 脚 **4/6（GND-CLK，首选）** 或 **1/4（CS#-GND）** 强进 Maskrom 兜底。
+
+> 尚未真机验证（不要宣称已支持）：NVMe 上飞牛 `bootflow` 命中并 `booti`、`poweroff` 真断电、**擦除 eMMC 后**的纯 SPI+NVMe 冷启。这些仍属源码/产物级具备能力。
 
 ---
 
@@ -122,7 +124,7 @@ proper 的 bootcmd（`device/uboot/spi/v2/bootcmd.txt`）按 `usb → mmc0 → n
 
 - **无 eMMC 的 SPI + NVMe 机器**：SPL 冷启不依赖 eMMC，可直接从 NVMe 引导上述系统（含飞牛 fnOS）。
 - **插 U 盘 / eMMC 与 NVMe 并存**：按 `usb → mmc0 → nvme` 顺序命中即启动，可按需在 U-Boot 控制台调整或打断选择。
-- **验证口径**：已真机 TTL 验证 U 盘 Armbian 与 eMMC iStoreOS 冷启；eMMC / NVMe 上的其余系统与纯 SPI + NVMe 冷启属源码与产物级具备能力，尚未逐一真机验收（见 [真机验证状态](#真机验证状态)）。
+- **验证口径**：已真机 TTL 验证 U 盘 Armbian、eMMC iStoreOS 冷启及长按 Reset 进 MaskROM；eMMC / NVMe 上的其余系统与纯 SPI + NVMe 冷启属源码与产物级具备能力，尚未逐一真机验收（见 [真机验证状态](#真机验证状态)）。
 
 ---
 
