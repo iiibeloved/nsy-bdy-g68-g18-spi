@@ -192,4 +192,4 @@ CONFIG_SF_DEFAULT_MODE)`；DM 路径里 `_spi_get_bus_and_cs()` 最后用这个 
 
 ### 仍需真机验证
 - 长按 Reset 进 MaskROM；NVMe 上飞牛 `bootflow` 命中 NVMe BOOT 分区并 `booti`；`poweroff` 真断电；擦除 eMMC 后复现同样成功日志（无 eMMC 场景）。
-- 未过上述项前，NVMe/飞牛/MaskROM 一律只说"源码/产物级具备能力"，不宣称真机已支持；USB 与 eMMC 冷启经上述实测已确认。
+- 未过上述项前，NVMe/飞牛/真断电类项目一律只说"源码/产物级具备能力"，不宣称真机已支持；USB 与 eMMC 冷启、长按 Reset 进 MaskROM 经真机实测已确认。
